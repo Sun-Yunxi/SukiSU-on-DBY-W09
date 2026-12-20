@@ -1,8 +1,8 @@
-# SkyDiary 华为 MatePad 2021（DBY-W09）HarmonyOS 4.0 内核 4.19.157 源码整理
+# 华为 MatePad 2021（DBY-W09）HarmonyOS 4.0 内核 4.19.157 源码整理
 
 **Sun-Yunxi Edition** · 4.19.157-perf+ · SukiSU Nova v3.0.0 · SUSFS v2.4.0
 
-本仓库整理自华为官方 `DBY-W09_HarmonyOS4.0.0` 开源内核包，包含用于复现 `boot_dby_w09_419_*_sunyunxi.img` 系列的原始源码树、补丁、构建配置与版本元数据。**仅做整理，未删除任何上游原始文件。**
+本仓库整理自华为官方 `DBY-W09_HarmonyOS4.0.0` 开源内核包，包含用于复现 `boot_dby_w09_419_*_sunyunxi.img` 系列的原始源码树、补丁、构建配置与版本元数据。
 
 > **设备与适配范围**：华为 **MatePad 2021（DBY-W09）**。本套 boot 镜像**仅在 WQSQW 的 HarmonyOS 4.3 系统上完成适配**，**理论兼容原厂 HarmonyOS 4**；其他系统版本、其他机型或不同分区布局的设备未验证，请勿盲目刷入。
 >
@@ -43,7 +43,7 @@
 
 ## 3. 上游来源与许可
 
-- 设备 / 项目：华为 MatePad 2021（DBY-W09，Debussy），HarmonyOS 4.0.0。
+- 设备 / 项目：华为 MatePad 2021（DBY-W09），HarmonyOS 4。
 - 官方开源页面：
   `https://consumer.huawei.com/en/opensource/detail/?siteCode=worldwide&keywords=DBY-W09_HarmonyOS4.0.0&fileType=openSourceSoftware&pageSize=10&curPage=1`
 - 实际下载条目（见 `upstream/opensource-entry.json`，fileId 105877 / fileInfoId 102258）：
@@ -177,7 +177,7 @@ sources/
 
 # 免责声明（DISCLAIMER）
 
-**【SkyDiary】华为 DBY-W09 定制内核 (Sun-Yunxi Edition)**  
+**华为 DBY-W09 定制内核 (Sun-Yunxi Edition)**  
 **最终用户许可、使用边界与免责声明 (Final User License, Usage Boundary and Disclaimer)**
 
 - **版本号**：v1.0.0

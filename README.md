@@ -166,7 +166,7 @@ sources/
       └─ selinux_netlink_mmap_v4.patch
 ```
 
-> 说明：`kernel/` 是未打任何补丁的华为原树；应用补丁后的构建树在远程 NAS（见下节）。`patches/20-susfs/susfs_patch_to_4.19.patch` 中的 `fs/Makefile` 改动在原树上会 reject（与同型号参考实现一致），其余补丁已核对可应用；部分补丁行尾为 CRLF，`git apply` 时需 `--ignore-whitespace`。
+> 说明：`kernel/` 是未打任何补丁的华为原树；应用补丁后的构建树不在本仓库内（构建方法见下节）。`patches/20-susfs/susfs_patch_to_4.19.patch` 中的 `fs/Makefile` 改动在原树上会 reject（与同型号参考实现一致），其余补丁已核对可应用；部分补丁行尾为 CRLF，`git apply` 时需 `--ignore-whitespace`。
 
 ## 5. 开源许可证（分层许可，方案 B）
 
@@ -189,16 +189,16 @@ sources/
 
 ## 6. 构建方法与复现步骤
 
-构建在飞牛 NAS（Debian，`/vol2`）上完成，脚本位于 `/vol2/dby_aptx_work/stock/`：
+构建环境为 Debian（x86_64）；以下路径均为示例，请按实际环境替换：
 
-1. 源码树：`/vol2/dby_aptx_work/stock/kernel-dby-w09-4.19-susfs`（华为原树 + 上述补丁 + SukiSU Nova v3.0.0 `drivers/kernelsu` + `uapi`）。
-2. 工具链：`/vol2/dby_aptx_work/stock/toolchain`（AOSP Clang 10.0.5 `clang-r377782c` + `aarch64-linux-android-4.9` GNU binutils 2.27）。
+1. 源码树：本仓库 `kernel/`（华为原树）按 `patches/` 顺序应用全部补丁后，再放入 SukiSU Nova v3.0.0 内核侧源码（`drivers/kernelsu` 与 `uapi`，需从 SukiSU Nova 上游仓库获取，不在本仓库内）。
+2. 工具链：AOSP Clang 10.0.5（`clang-r377782c`）+ `aarch64-linux-android-4.9` GNU binutils 2.27；假设解压到 `$TOOLCHAIN` 目录。
 3. 配置与编译：
 
    ```bash
-   export PATH=/vol2/dby_aptx_work/stock/toolchain/bin:/vol2/dby_aptx_work/stock/toolchain/clang10/bin:/vol2/dby_aptx_work/stock/toolchain/gcc49/bin:$PATH
-   K=/vol2/dby_aptx_work/stock/kernel-dby-w09-4.19-susfs
-   O=/vol2/dby_aptx_work/stock/out-4.19-susfs
+   export PATH=$TOOLCHAIN/bin:$TOOLCHAIN/clang10/bin:$TOOLCHAIN/gcc49/bin:$PATH
+   K=<应用补丁后的内核源码树路径>
+   O=<输出目录>
    export KBUILD_BUILD_USER=Sun-Yunxi
    export KBUILD_BUILD_HOST=SkyDiary
    export KBUILD_BUILD_TIMESTAMP="2026-12-19 12:30:00 +0800"
@@ -221,11 +221,12 @@ sources/
 4. 打包 boot 镜像（保留原厂 boot v2 模板 / ramdisk / DTB / cmdline，仅替换 gzip 内核并加测试 AVB footer）：
 
    ```bash
-   python3 /vol2/dby_aptx_work/stock/pack_stock_boot_args.py \
-     --image /vol2/dby_aptx_work/stock/out-4.19-susfs/arch/arm64/boot/Image \
+   打包脚本 `pack_stock_boot_args.py` 与 AVB 工具（`avbtool.py`、测试 RSA2048 key）为构建环境本地工具，不在本仓库内，请自行准备；用法示例：
+   python3 pack_stock_boot_args.py \
+     --image $O/arch/arm64/boot/Image \
      --out   <输出 boot.img> --work <临时目录>
-   python3 /vol2/dby_aptx_work/avb/avbtool.py verify_image \
-     --image <输出 boot.img> --key /vol2/dby_aptx_work/avb/dby_avb_test.pem
+   python3 avbtool.py verify_image \
+     --image <输出 boot.img> --key <测试 AVB key>
    ```
 
 - 版本串固定为 `4.19.157-perf+ (Sun-Yunxi@SkyDiary)`（`.scmversion` 为 `+`，build timestamp `2026-12-19 12:30:00 +0800`），SukiSU 完整版本 `35000` / UAPI `6` / `v3.0.0-1439545f@main`。

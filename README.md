@@ -1,4 +1,4 @@
-# 华为 MatePad 2021（DBY-W09）HarmonyOS 4.0 内核 4.19.157 源码整理
+# 华为 MatePad 2021（DBY-W09）HarmonyOS 4.0 内核 4.19.157 的 SukiSU Nova适配
 
 **Sun-Yunxi Edition** · 4.19.157-perf+ · SukiSU Nova v3.0.0 · SUSFS v2.4.0
 
@@ -26,7 +26,7 @@
 ## 2. 特点
 
 - **官方基线二次开发**：基于华为 `DBY-W09_HarmonyOS4.0.0` 开源内核 4.19.157（kona 平台），保留原厂 boot v2 镜像格式、DTB、ramdisk 与 cmdline（`androidboot.selinux=enforce`），仅替换 gzip 内核。
-- **SukiSU Nova v3.0.0 内核内置**：KernelSU 完整版本号 `35000` / UAPI `6` / `v3.0.0-1439545f@main`，SukiSU 管理器可正常显示完整内核版本；配套 APK 为 `SukiSU_Nova_v3.0.0-arm64.apk`。
+- **SukiSU Nova v3.0.0 内核内置**：KernelSU 完整版本号 `35000` / UAPI `6` / `v3.0.0-1439545f@main`，SukiSU 管理器可正常显示完整内核版本；配套 APK 为 `SukiSU_Nova_v3.0.0-arm64.apk`，请前往SukiSU Nova官方Releases下载apk包（https://github.com/SukiSU-Nova/SukiSU-Nova/releases/tag/v3.0.0）。
 - **SUSFS v2.4.0**：内核侧 inline hook 集成，支持挂载隐藏、路径隐藏等 SUSFS 特性。
 - **SELinux 运行时热切换**（permissive 变体，`CONFIG_SECURITY_SELINUX_DEVELOP=y`）：
   - 开机默认 **Enforcing**；`su -c setenforce 0` / `setenforce 1` 可在运行期来回切换，`getenforce` 实时生效。

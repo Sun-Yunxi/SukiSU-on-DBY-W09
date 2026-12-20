@@ -3,10 +3,80 @@
 **Sun-Yunxi Edition** · 4.19.157-perf+ · SukiSU Nova v3.0.0 · SUSFS v2.4.0
 
 本仓库整理自华为官方 `DBY-W09_HarmonyOS4.0.0` 开源内核包，包含用于复现 `boot_dby_w09_419_*_sunyunxi.img` 系列的原始源码树、补丁、构建配置与版本元数据。
-
 > **设备与适配范围**：华为 **MatePad 2021（DBY-W09）**。本套 boot 镜像**仅在 WQSQW 的 HarmonyOS 4.3 系统上完成适配**，**理论兼容原厂 HarmonyOS 4**；其他系统版本、其他机型或不同分区布局的设备未验证，请勿盲目刷入。
 >
 > **非官方声明**：本项目为个人第三方开发与源码整理，**与华为技术有限公司及其关联公司无任何隶属、合作、授权或认可关系**；HarmonyOS、MatePad、DBY-W09 等名称与商标归华为技术有限公司所有。本项目亦与 KernelSU、SukiSU Nova、SUSFS 等上游项目的官方开发者/社区**无隶属、合作或官方背书关系**，相关名称与商标归各自权利人所有。
+
+## 配套管理器
+
+本内核需搭配 **SukiSU Nova v3.0.0** 使用（原名 SukiSU Ultra）。
+
+- 官方仓库：<https://github.com/SukiSU-Nova/SukiSU-Nova>
+- 直接下载（arm64-v8a）：[下载 SukiSU Nova v3.0.0 (arm64-v8a)](https://github.com/SukiSU-Nova/SukiSU-Nova/releases/download/v3.0.0/SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk "点击直接下载 APK")
+- 全部版本 / 其他架构：前往 [Releases 页面](https://github.com/SukiSU-Nova/SukiSU-Nova/releases/tag/v3.0.0) 查看
+
+<details>
+<summary><b> SHA256 校验值与验证方法（点击展开）</b></summary>
+
+**文件名：** `SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk`
+
+**SHA256：**
+```text
+1202adb835a64d8b3df703da7884a2966f8728c131cffb29fb5f48d31d81ac85
+
+```
+---
+
+#### 如何校验？
+
+> ️ **前置步骤**：请先打开 APK 文件所在的文件夹，然后在该文件夹地址栏输入 `cmd` 或 `powershell` 并回车，直接在当前目录打开终端。这样可以避免手动输入长路径导致报错。
+
+**Windows (PowerShell)**：
+```powershell
+# 在 APK 所在目录打开 PowerShell，直接运行：
+Get-FileHash -Path ".\SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk" -Algorithm SHA256 | Format-List
+
+```
+> 输出示例：
+> ```
+> Algorithm : SHA256
+> Hash      : 1202ADB835A64D8B3DF703DA7884A2966F8728C131CFFB29FB5F48D31D81AC85
+> Path      : D:\Downloads\SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk
+> ```
+> 对比 `Hash` 字段的值与上方 SHA256 是否一致（不区分大小写）。
+
+**Windows (CMD)**：
+```cmd
+:: 在 APK 所在目录打开 CMD，直接运行：
+certutil -hashfile "SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk" SHA256
+
+```
+> 输出示例：
+> ```
+> SHA256 哈希 SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk:
+> 1202adb835a64d8b3df703da7884a2966f8728c131cffb29fb5f48d31d81ac85
+> CertUtil: -hashfile 命令成功完成。
+> ```
+> 对比第二行的哈希值是否与上方一致。
+
+**Linux / macOS**：
+```bash
+# 在终端中 cd 到 APK 所在目录，然后运行：
+sha256sum SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk
+
+```
+> 输出示例：
+> ```
+> 1202adb835a64d8b3df703da7884a2966f8728c131cffb29fb5f48d31d81ac85  SukiSU_Nova_v3.0.0_35000-arm64-v8a-release.apk
+> ```
+> 对比空格前的哈希值是否与上方一致。
+>  **提示**：如果哈希值不匹配，说明文件在下载过程中损坏或被篡改，**请勿安装**，请重新下载。
+
+</details>
+
+---
+
+本项目不重新分发安装包，以上均为官方直链，请自行核对版本与架构后下载。
 
 ---
 
@@ -14,19 +84,19 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 设备 / 型号 | 华为 MatePad 2021（DBY-W09，代号 Debussy） |
-| 内核版本 | Linux 4.19.157-perf+（`Sun-Yunxi@SkyDiary`） |
+| 设备 / 型号 | 华为 MatePad 2021（DBY-W09） |
+| 内核版本 | Linux 4.19.157-perf+ |
 | 版本 banner | `Linux version 4.19.157-perf+ (Sun-Yunxi@SkyDiary) ... #6 SMP PREEMPT Sat Dec 19 12:30:00 CST 2026` |
 | Root 方案 | SukiSU Nova **v3.0.0**（内核内置；KSU `version=35000` / `uapi=6` / `full=v3.0.0-1439545f@main`） |
 | Root 隐藏 | SUSFS **v2.4.0**（内核 inline hook） |
 | 编译工具链 | Android Clang 10.0.5（`r377782c`）+ GNU binutils 2.27（`aarch64-linux-android-4.9`） |
 | 适配系统 | **WQSQW HarmonyOS 4.3（已适配）**；原厂 HarmonyOS 4（理论兼容，未实机验证） |
-| 开源许可 | 分层许可（方案 B）：内核衍生部分 `GPL-2.0-only`，原创独立文档/脚本 `GPL-3.0-only`，上游组件保留各自许可，见第 5 节 |
+| 开源许可 | 分层许可：内核衍生部分 `GPL-2.0-only`，原创独立文档/脚本 `GPL-3.0-only`，上游组件保留各自许可，见第 5 节 |
 
 ## 2. 特点
 
 - **官方基线二次开发**：基于华为 `DBY-W09_HarmonyOS4.0.0` 开源内核 4.19.157（kona 平台），保留原厂 boot v2 镜像格式、DTB、ramdisk 与 cmdline（`androidboot.selinux=enforce`），仅替换 gzip 内核。
-- **SukiSU Nova v3.0.0 内核内置**：KernelSU 完整版本号 `35000` / UAPI `6` / `v3.0.0-1439545f@main`，SukiSU 管理器可正常显示完整内核版本；配套 APK 为 `SukiSU_Nova_v3.0.0-arm64.apk`，请前往SukiSU Nova官方Releases下载apk包（https://github.com/SukiSU-Nova/SukiSU-Nova/releases/tag/v3.0.0）。
+- **SukiSU Nova v3.0.0 内核内置**：KernelSU 完整版本号 `35000` / UAPI `6` / `v3.0.0-1439545f@main`，SukiSU 管理器可正常显示完整内核版本；配套 APK 为 `SukiSU_Nova_v3.0.0-arm64.apk`。
 - **SUSFS v2.4.0**：内核侧 inline hook 集成，支持挂载隐藏、路径隐藏等 SUSFS 特性。
 - **SELinux 运行时热切换**（permissive 变体，`CONFIG_SECURITY_SELINUX_DEVELOP=y`）：
   - 开机默认 **Enforcing**；`su -c setenforce 0` / `setenforce 1` 可在运行期来回切换，`getenforce` 实时生效。
@@ -48,9 +118,7 @@
   `https://consumer.huawei.com/en/opensource/detail/?siteCode=worldwide&keywords=DBY-W09_HarmonyOS4.0.0&fileType=openSourceSoftware&pageSize=10&curPage=1`
 - 实际下载条目（见 `upstream/opensource-entry.json`，fileId 105877 / fileInfoId 102258）：
   - 名称：`DBY-W09_HarmonyOS4.0.0`
-  - 大小：553.12 MB（本地压缩包 `DBY-W09_HarmonyOS4.0.0_opensource.tar.gz`，579,989,887 字节）
-  - 源码下载：`https://download-c1.huawei.com/download/downloadCenter?downloadId=0C080E3C039330C25622A7C77140F259&version=D07A3BD1B04D6D140E73ABF82F4463BB&siteCode=worldwide`
-  - 声明文档下载：`https://download-c1.huawei.com/download/downloadCenter?downloadId=69854045E9A4B1CABCAB1152D0229B9D&siteCode=worldwide&file=false`
+  - 大小：553.12 MB（压缩包 `DBY-W09_HarmonyOS4.0.0_opensource.tar.gz`，579,989,887 字节）
 - 许可说明：
   - 内核主体为 Linux 4.19.157（华为 kona 平台定制），采用 **GPL-2.0-only WITH Linux-syscall-note**（见 `kernel/COPYING`）；按 GPLv2 要求，修改后的内核镜像对应的完整源码与补丁即本目录内容。
   - 开源包内其他组件（Huawei 模块、工具等）的许可与版权声明见 `upstream/NOTICE.html`（14,236,202 字节）以及 `upstream/README_*.txt`。

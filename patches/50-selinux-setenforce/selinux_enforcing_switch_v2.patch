@@ -1,0 +1,40 @@
+--- a/security/selinux/hooks.c
++++ b/security/selinux/hooks.c
+@@ -111,14 +111,18 @@
+ static atomic_t selinux_secmark_refcount = ATOMIC_INIT(0);
+ 
+ #ifdef CONFIG_SECURITY_SELINUX_DEVELOP
+-static int selinux_enforcing_boot;
++/*
++ * DBY-W09: boot in enforcing mode by default.  Permissive mode is only
++ * entered when explicitly requested ("enforcing=0" on the kernel command
++ * line, or a runtime write of 0 to /sys/fs/selinux/enforce via setenforce 0).
++ */
++static int selinux_enforcing_boot = 1;
+ 
+ static int __init enforcing_setup(char *str)
+ {
+ 	unsigned long enforcing;
+ 	if (!kstrtoul(str, 0, &enforcing))
+-		/* DBY-W09: force SELinux permissive at boot */
+-		selinux_enforcing_boot = 0;
++		selinux_enforcing_boot = enforcing ? 1 : 0;
+ 	return 1;
+ }
+ __setup("enforcing=", enforcing_setup);
+--- a/security/selinux/selinuxfs.c
++++ b/security/selinux/selinuxfs.c
+@@ -158,8 +158,11 @@
+ 		goto out;
+ 
+ 	new_value = !!new_value;
+-	/* DBY-W09: lock SELinux in permissive mode; ignore enforce=1 writes */
+-	new_value = 0;
++	/*
++	 * DBY-W09: standard runtime switching.  Writing 0/1 (setenforce 0/1)
++	 * changes the state subject to SECURITY__SETENFORCE policy permission;
++	 * no forced override to permissive.
++	 */
+ 
+ 	old_value = enforcing_enabled(state);
+ 	if (new_value != old_value) {

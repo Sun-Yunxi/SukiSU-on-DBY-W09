@@ -1,0 +1,25 @@
+--- a/kernel/kbuild-config/version.mk
++++ b/kernel/kbuild-config/version.mk
+@@ -33,6 +33,11 @@
+ KSU_VERSION     := $(if $(LOCAL_COUNT),$(shell expr $(VERSION_BASE) + $(LOCAL_COUNT) + $(VERSION_OFFSET)),$(VERSION_BASE))
+ VERSION_TAG     := $(or $(KSU_RELEASE_VER),$(git_latest_tag),3.0.0)
+ KSU_VERSION_FULL := $(if $(call git_short_sha),v$(VERSION_TAG)-$(call git_short_sha)@$(call git_branch),v$(VERSION_TAG)-$(REPO_NAME)-unknown@unknown)
++# DBY-W09: pin build identity to latest release 35000-6 (KSU version code 35000, UAPI 6)
++KSU_VERSION := 35000
++VERSION_TAG := 3.0.0
++KSU_VERSION_FULL := v3.0.0-1439545f@main
++
+ $(info -- $(REPO_NAME) version: $(KSU_VERSION) [$(KSU_VERSION_FULL)])
+ 
+ CFLAGS_core/init.o += -DKSU_VERSION=$(KSU_VERSION)
+--- a/kernel/uapi/supercall.h
++++ b/kernel/uapi/supercall.h
+@@ -7,7 +7,7 @@
+ // 5: add EVENT_SERVICES with a start/skip result
+ // 6: add KSU_IOCTL_LOOKUP_SYMBOLS and KSU_GET_INFO_FLAG_PREINIT; modules.rc and preinit may live under /metadata/vold/ksu
+ // 7: UID policy snapshots and change notifications
+-#define KERNEL_SU_UAPI_VERSION 7
++#define KERNEL_SU_UAPI_VERSION 6
+ 
+ /* Magic numbers for reboot hook to install fd */
+ #define KSU_INSTALL_MAGIC1 0xDEADBEEF

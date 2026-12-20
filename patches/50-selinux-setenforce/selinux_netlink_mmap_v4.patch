@@ -1,0 +1,81 @@
+--- a/security/selinux/netlink.c
++++ b/security/selinux/netlink.c
+@@ -20,6 +20,29 @@
+ #include <net/net_namespace.h>
+ #include <net/netlink.h>
+ 
++#ifdef CONFIG_KSU_SUSFS
++#include <net/sock.h>
++
++extern bool ksu_selinux_hide_running;
++
++/*
++ * While selinux_hide is active, do not deliver SELinux event broadcasts
++ * (SETENFORCE / POLICYLOAD) to app-UID sockets.  app_zygote is granted
++ * netlink_selinux_socket by selinux_check_access() and could otherwise
++ * observe a root setenforce 0 as a netlink event while the selinuxfs
++ * status/enforce files are sanitized.
++ */
++static int selnl_broadcast_filter(struct sock *dsk, struct sk_buff *skb,
++				  void *data)
++{
++	if (!READ_ONCE(ksu_selinux_hide_running))
++		return 0;
++
++	/* Return non-zero to drop the message for app-UID receivers. */
++	return __kuid_val(sock_i_uid(dsk)) >= 10000;
++}
++#endif
++
+ #include "security.h"
+ 
+ static struct sock *selnl;
+@@ -87,7 +110,12 @@
+ 	selnl_add_payload(nlh, len, msgtype, data);
+ 	nlh->nlmsg_len = skb->tail - tmp;
+ 	NETLINK_CB(skb).dst_group = SELNLGRP_AVC;
++#ifdef CONFIG_KSU_SUSFS
++	netlink_broadcast_filtered(selnl, skb, 0, SELNLGRP_AVC, GFP_USER,
++				   selnl_broadcast_filter, NULL);
++#else
+ 	netlink_broadcast(selnl, skb, 0, SELNLGRP_AVC, GFP_USER);
++#endif
+ out:
+ 	return;
+ 
+--- a/security/selinux/selinuxfs.c
++++ b/security/selinux/selinuxfs.c
+@@ -277,6 +277,16 @@
+ 
+ 	BUG_ON(!status);
+ 
++#ifdef CONFIG_KSU_SUSFS
++	/*
++	 * Defense in depth for a status fd opened before selinux_hide became
++	 * active: an app-UID reader must still see the sanitized page.
++	 */
++	if (unlikely(ksu_selinux_hide_running && current_uid().val >= 10000 &&
++		     fake_status))
++		status = fake_status;
++#endif
++
+ 	return simple_read_from_buffer(buf, count, ppos,
+ 				       page_address(status),
+ 				       sizeof(struct selinux_kernel_status));
+@@ -290,6 +300,16 @@
+ 
+ 	BUG_ON(!status);
+ 
++#ifdef CONFIG_KSU_SUSFS
++	/*
++	 * mmap() maps filp->private_data directly; force the sanitized page for
++	 * app-UID mappings even if the fd predates hide activation.
++	 */
++	if (unlikely(ksu_selinux_hide_running && current_uid().val >= 10000 &&
++		     fake_status))
++		status = fake_status;
++#endif
++
+ 	/* only allows one page from the head */
+ 	if (vma->vm_pgoff > 0 || size != PAGE_SIZE)
+ 		return -EIO;

@@ -1,0 +1,81 @@
+--- a/arch/Kconfig
++++ b/arch/Kconfig
+@@ -59,8 +59,8 @@
+ config KPROBES
+ 	bool "Kprobes"
+ 	depends on MODULES
+-	depends on HAVE_KPROBES && HUAWEI_KERNEL_DEBUG
+-	default y if HUAWEI_KERNEL_DEBUG
++	depends on HAVE_KPROBES
++	default y
+ 	select KALLSYMS
+ 	help
+ 	  Kprobes allows you to trap at almost any kernel address and
+@@ -185,8 +185,7 @@
+ 
+ config KRETPROBES
+ 	def_bool y
+-	depends on KPROBES && HAVE_KRETPROBES && HUAWEI_KERNEL_DEBUG
+-	default y if HUAWEI_KERNEL_DEBUG
++	depends on KPROBES && HAVE_KRETPROBES
+ 
+ config USER_RETURN_NOTIFIER
+ 	bool
+--- a/arch/arm64/configs/merge_kona_defconfig
++++ b/arch/arm64/configs/merge_kona_defconfig
+@@ -6540,7 +6540,7 @@
+ CONFIG_SECURITY_SELINUX=y
+ # CONFIG_SECURITY_SELINUX_BOOTPARAM is not set
+ # CONFIG_SECURITY_SELINUX_DISABLE is not set
+-# CONFIG_SECURITY_SELINUX_DEVELOP is not set
++CONFIG_SECURITY_SELINUX_DEVELOP=y
+ CONFIG_SECURITY_SELINUX_AVC_STATS=y
+ CONFIG_SECURITY_SELINUX_CHECKREQPROT_VALUE=0
+ CONFIG_SECURITY_SELINUX_SIDTAB_HASH_BITS=9
+@@ -7123,3 +7123,6 @@
+ # CONFIG_HW_STEADY_SPEED_STATS is not set
+ # CONFIG_STREAM_DETECT is not set
+ # CONFIG_HW_GET_EXT_SIG is not set
++CONFIG_KPROBES=y
++CONFIG_KSU=y
++CONFIG_KSU_MANUAL_SU=y
+--- a/security/selinux/hooks.c
++++ b/security/selinux/hooks.c
+@@ -112,7 +112,8 @@
+ {
+ 	unsigned long enforcing;
+ 	if (!kstrtoul(str, 0, &enforcing))
+-		selinux_enforcing_boot = enforcing ? 1 : 0;
++		/* DBY-W09: force SELinux permissive at boot */
++		selinux_enforcing_boot = 0;
+ 	return 1;
+ }
+ __setup("enforcing=", enforcing_setup);
+--- a/security/selinux/selinuxfs.c
++++ b/security/selinux/selinuxfs.c
+@@ -158,6 +158,8 @@
+ 		goto out;
+ 
+ 	new_value = !!new_value;
++	/* DBY-W09: lock SELinux in permissive mode; ignore enforce=1 writes */
++	new_value = 0;
+ 
+ 	old_value = enforcing_enabled(state);
+ 	if (new_value != old_value) {
+--- a/drivers/Kconfig
++++ b/drivers/Kconfig
+@@ -303,4 +303,6 @@
+ source "drivers/accesstokenid/Kconfig"
+ 
+ source "drivers/shutdown_wdt/Kconfig"
++source "drivers/kernelsu/Kconfig"
++
+ endmenu
+--- a/drivers/Makefile
++++ b/drivers/Makefile
+@@ -232,3 +232,5 @@
+ obj-$(CONFIG_HUAWEI_PERF_CTRL) += perf_ctrl/
+ obj-$(CONFIG_ACCESS_TOKENID)    += accesstokenid/
+ obj-$(CONFIG_HW_SHUTDOWN_WDT) += shutdown_wdt/
++
++obj-$(CONFIG_KSU) += kernelsu/

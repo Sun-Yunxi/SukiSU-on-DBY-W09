@@ -1,0 +1,60 @@
+diff --git a/kernel/feature/selinux_hide.c b/kernel/feature/selinux_hide.c
+index 2ba02ef..f5c7730 100644
+--- a/kernel/feature/selinux_hide.c
++++ b/kernel/feature/selinux_hide.c
+@@ -391,13 +391,7 @@ static int ksu_prepare_fake_status_page()
+ 	memcpy(fake_status, real_status, sizeof(*real_status));
+ 
+ 	fake_status->enforcing = 1;
+-#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
+-	fake_status->sequence = 4;
+-	fake_status->policyload = 1;
+-#else
+-	fake_status->sequence = 0;
+-	fake_status->policyload = 0;
+-#endif
++	/* counters are filled on open by ksu_refresh_fake_status() */
+ 
+ 	ksu_fake_status_page = new_page;
+     
+@@ -445,21 +439,34 @@ void initialize_fake_status(void)
+ #endif // CONFIG_KSU_SUSFS
+ 
+ static int (*sel_open_handle_status_fn)(struct inode *inode, struct file *filp) __read_mostly = nullptr;
+-static __nocfi int ksu_sel_open_handle_status(struct inode *inode, struct file *filp)
++/* A stock boot reports a single policy load.  KSU applies its rules on top
++ * and bumps sequence/policyload, which is exactly the pair a policy scanner
++ * compares against (春秋: "status.sequence/policyload").  Present a
++ * stock-looking page to every caller, root included. */
++static void ksu_refresh_fake_status(void)
+ {
+-	if (unlikely(!ksu_selinux_hide_enabled))
+-		goto orig_page;
++	struct selinux_kernel_status *fake_status;
+ 
+-	if (!ksu_is_seccomp_enabled())
+-		goto orig_page;
++	if (unlikely(!ksu_fake_status_page))
++		return;
+ 
+-	if (current_uid().val < 10000)
++	fake_status = page_address(ksu_fake_status_page);
++	fake_status->sequence = 1;
++	fake_status->policyload = 1;
++	fake_status->deny_unknown = 1;
++	fake_status->enforcing = 1;
++}
++
++static __nocfi int ksu_sel_open_handle_status(struct inode *inode, struct file *filp)
++{
++	if (unlikely(!ksu_selinux_hide_enabled))
+ 		goto orig_page;
+ 
+ 	assume(!!ksu_fake_status_page);
+ 	if (unlikely(!ksu_fake_status_page))
+ 		goto orig_page;
+ 
++	ksu_refresh_fake_status();
+ 	filp->private_data = ksu_fake_status_page;
+ 
+ 	pr_info("selinux_hide: sel_open_handle_status: served fake_page\n");

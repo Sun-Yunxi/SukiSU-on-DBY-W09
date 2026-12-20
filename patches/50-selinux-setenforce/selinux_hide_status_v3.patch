@@ -1,0 +1,119 @@
+--- a/security/selinux/selinuxfs.c
++++ b/security/selinux/selinuxfs.c
+@@ -38,6 +38,12 @@
+ #include "flask.h"
+ #include "avc.h"
+ #include "avc_ss.h"
++
++#ifdef CONFIG_KSU_SUSFS
++#include <linux/cred.h>
++extern bool ksu_selinux_hide_running;
++extern struct page *fake_status;
++#endif
+ #include "security.h"
+ #include "objsec.h"
+ #include "conditional.h"
+@@ -126,6 +132,17 @@
+ 	char tmpbuf[TMPBUFLEN];
+ 	ssize_t length;
+ 
++#ifdef CONFIG_KSU_SUSFS
++	/*
++	 * While selinux_hide is active, app processes must not observe a
++	 * runtime permissive switch (setenforce 0): a stock device always
++	 * reports enforcing=1 here.  Root/shell (uid < 10000) and the
++	 * sel_write_enforce() path remain real, so setenforce 0/1 still works.
++	 */
++	if (unlikely(ksu_selinux_hide_running && current_uid().val >= 10000))
++		return simple_read_from_buffer(buf, count, ppos, "1", 1);
++#endif
++
+ 	length = scnprintf(tmpbuf, TMPBUFLEN, "%d",
+ 			   enforcing_enabled(fsi->state));
+ 	return simple_read_from_buffer(buf, count, ppos, tmpbuf, length);
+@@ -226,7 +243,24 @@
+ static int sel_open_handle_status(struct inode *inode, struct file *filp)
+ {
+ 	struct selinux_fs_info *fsi = file_inode(filp)->i_sb->s_fs_info;
+-	struct page    *status = selinux_kernel_status_page(fsi->state);
++	struct page    *status;
++
++#ifdef CONFIG_KSU_SUSFS
++	/*
++	 * KSU selinux_hide: hand app processes a stock-looking status page
++	 * (enforcing=1, sequence=0/policyload=0 on 4.19).  This single redirect
++	 * covers both read and mmap, which share filp->private_data.  The
++	 * SUSFS build path never installed the runtime sel_open_handle_status
++	 * hook, which left the raw (post-KSU-reload) page visible.
++	 */
++	if (unlikely(ksu_selinux_hide_running && current_uid().val >= 10000 &&
++		     fake_status)) {
++		filp->private_data = fake_status;
++		return 0;
++	}
++#endif
++
++	status = selinux_kernel_status_page(fsi->state);
+ 
+ 	if (!status)
+ 		return -ENOMEM;
+--- a/drivers/kernelsu/feature/selinux_hide.c
++++ b/drivers/kernelsu/feature/selinux_hide.c
+@@ -387,11 +387,27 @@
+ 	// not a leak when it is used forever :)
+ 	struct selinux_kernel_status *real_status = page_address(real_page);
+ 	struct selinux_kernel_status *fake_status = page_address(new_page);
+-    
+-	memcpy(fake_status, real_status, sizeof(*real_status));
++	(void)real_status;
+ 
++	/*
++	 * Present the exact stock status page a clean boot reports.
++	 * Kernels < 6.10 allocate the status page lazily after policy load,
++	 * so a stock reader observes version=1, sequence=0, policyload=0;
++	 * kernels >= 6.10 expect sequence=4, policyload=1.  enforcing and
++	 * deny_unknown are always 1.  DirtySepolicy / 春秋 compare exactly
++	 * these fields (sequence/policyload), so do not copy the live page.
++	 */
++	memset(fake_status, 0, sizeof(*fake_status));
++	fake_status->version = SELINUX_KERNEL_STATUS_VERSION;
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 10, 0)
++	fake_status->sequence = 4;
++	fake_status->policyload = 1;
++#else
++	fake_status->sequence = 0;
++	fake_status->policyload = 0;
++#endif
+ 	fake_status->enforcing = 1;
+-	/* counters are filled on open by ksu_refresh_fake_status() */
++	fake_status->deny_unknown = 1;
+ 
+ 	ksu_fake_status_page = new_page;
+     
+@@ -451,8 +467,14 @@
+ 		return;
+ 
+ 	fake_status = page_address(ksu_fake_status_page);
+-	fake_status->sequence = 1;
++	fake_status->version = SELINUX_KERNEL_STATUS_VERSION;
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 10, 0)
++	fake_status->sequence = 4;
+ 	fake_status->policyload = 1;
++#else
++	fake_status->sequence = 0;
++	fake_status->policyload = 0;
++#endif
+ 	fake_status->deny_unknown = 1;
+ 	fake_status->enforcing = 1;
+ }
+@@ -462,6 +484,10 @@
+ 	if (unlikely(!ksu_selinux_hide_enabled))
+ 		goto orig_page;
+ 
++	/* Only app UIDs see the sanitized page; root/shell keep the real one. */
++	if (current_uid().val < 10000)
++		goto orig_page;
++
+ 	assume(!!ksu_fake_status_page);
+ 	if (unlikely(!ksu_fake_status_page))
+ 		goto orig_page;

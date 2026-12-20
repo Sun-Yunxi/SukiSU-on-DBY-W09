@@ -1,0 +1,17 @@
+build timestamp (KBUILD_BUILD_TIMESTAMP): 2026-12-19 12:30:00 +0800
+toolchain: Android Clang 10.0.5 (r377782c) + GNU binutils 2.27 (aarch64-linux-android-4.9)
+module: SukiSU Nova v3.0.0 (KSU version=35000, uapi=6, full=v3.0.0-1439545f@main) + SUSFS v2.4.0
+
+[419 SUSFS permissive (CONFIG_SECURITY_SELINUX_DEVELOP=y, boot enforcing, setenforce 0/1 hot-switch)]
+Linux version 4.19.157-perf+ (Sun-Yunxi@SkyDiary) (Android (6284175 based on r377782c) clang version 10.0.5 (https://android.googlesource.com/toolchain/llvm-project 0cb1afdb060d6619a9837ab6866cf4adf2336416), GNU ld (binutils-2.27-bd24d23f) 2.27.0.20170315) #6 SMP PREEMPT Sat Dec 19 12:30:00 CST 2026
+KSU metadata: version=35000, uapi=6, full=v3.0.0-1439545f@main
+Image sha256: 7bb0a36edd4ef1141984344d981fe702f3f5a7fbb0f99ae87ba977a5222c68e6
+boot image: boot_dby_w09_419_permissive_susfs_sunyunxi.img
+boot sha256: be48b5d8a236312ff4fd1ff84c930725e0a7f1b981d6fecce5b20f1829c021ed
+
+[419 SUSFS enforcing (CONFIG_SECURITY_SELINUX_DEVELOP is not set, compile-time locked enforcing)]
+Linux version 4.19.157-perf+ (Sun-Yunxi@SkyDiary) (Android (6284175 based on r377782c) clang version 10.0.5 (https://android.googlesource.com/toolchain/llvm-project 0cb1afdb060d6619a9837ab6866cf4adf2336416), GNU ld (binutils-2.27-bd24d23f) 2.27.0.20170315) #4 SMP PREEMPT Sat Dec 19 12:30:00 CST 2026
+KSU metadata: version=35000, uapi=6, full=v3.0.0-1439545f@main
+Image sha256: bcc945842acd3e2f75e042dc5618926924cf3443b32a9e64655d7614163aa809
+boot image: boot_dby_w09_419_enforcing_susfs_sunyunxi.img
+boot sha256: 5db5a4204d7512d048a21c05ceb78b05a367726fad5e07cb668b72c9ba2b7573
